@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOLO11m Object Detection</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+    <link rel="stylesheet" href="/static/style.css?v=2">
+</head>
+
+<body>
+    <header>
+        <h1>YOLO11m Object Detection</h1>
+        <p class="subtitle">Fast & Accurate Real-time Object Detection</p>
+    </header>
+
+    <main>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('image')">
+                <span>🖼️</span> Single Image
+            </button>
+            <button class="tab-btn" onclick="switchTab('batch')">
+                <span>📁</span> Batch Images
+            </button>
+            <button class="tab-btn" onclick="switchTab('video')">
+                <span>🎥</span> Video
+            </button>
+            <button class="tab-btn" onclick="switchTab('webcam')">
+                <span>📷</span> Webcam
+            </button>
+        </div>
+
+        <!-- Single Image Section -->
+        <div id="image-section" class="section active">
+            <div class="card">
+                <div class="upload-zone" id="image-drop-zone">
+                    <span class="upload-icon">🖼️</span>
+                    <p class="upload-text">Drag & Drop an image here</p>
+                    <p class="upload-subtext">or click to browse</p>
+                    <input type="file" id="image-input" accept="image/*" hidden>
+                </div>
+
+                <div id="image-loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Processing image...</p>
+                </div>
+
+                <div id="image-result" class="result-container" style="display: none;">
+                    <h3>Detection Result</h3>
+                    <img id="result-img" class="result-image" src="" alt="Result">
+                    <div style="margin-top: 1rem;">
+                        <a id="download-img-btn" href="#" download class="btn">Download Result</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch Images Section -->
+        <div id="batch-section" class="section">
+            <div class="card">
+                <div class="upload-zone" id="batch-drop-zone">
+                    <span class="upload-icon">📁</span>
+                    <p class="upload-text">Drag & Drop multiple images here</p>
+                    <p class="upload-subtext">or click to browse</p>
+                    <input type="file" id="batch-input" accept="image/*" multiple hidden>
+                </div>
+
+                <div id="batch-loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Processing images...</p>
+                </div>
+
+                <div id="batch-result" class="result-container" style="display: none;">
+                    <h3>Batch Processing Complete</h3>
+                    <p id="batch-summary" class="subtitle"></p>
+                    <ul id="batch-list" class="file-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Section -->
+        <div id="video-section" class="section">
+            <div class="card">
+                <div class="upload-zone" id="video-drop-zone">
+                    <span class="upload-icon">🎥</span>
+                    <p class="upload-text">Drag & Drop a video here</p>
+                    <p class="upload-subtext">or click to browse</p>
+                    <input type="file" id="video-input" accept="video/*" hidden>
+                </div>
+
+                <div id="video-loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Processing video (this may take a while)...</p>
+                </div>
+
+                <div id="video-result" class="result-container" style="display: none;">
+                    <h3>Video Result</h3>
+                    <video id="result-video" class="result-video" controls width="100%"></video>
+                    <div style="margin-top: 1rem;">
+                        <a id="download-video-btn" href="#" download class="btn">Download Video</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Webcam Section -->
+        <div id="webcam-section" class="section">
+            <div class="card">
+                <!-- Camera Selection -->
+                <div class="camera-selector" style="margin-bottom: 1.5rem;">
+                    <label for="camera-select" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">
+                        📹 Chọn Camera:
+                    </label>
+                    <select id="camera-select" class="camera-dropdown">
+                        <option value="">-- Nhấn "Refresh" để tải danh sách camera --</option>
+                    </select>
+                    <button id="refresh-cameras-btn" class="btn btn-secondary" style="margin-left: 0.5rem;">
+                        🔄 Refresh
+                    </button>
+                </div>
+
+                <!-- Dual Camera View -->
+                <div class="dual-camera-container">
+                    <!-- Camera 1 -->
+                    <div class="camera-panel">
+                        <div class="camera-header">
+                            <span class="camera-label">📷 Camera 1</span>
+                            <span id="camera1-name" class="camera-name">Chưa chọn</span>
+                        </div>
+                        <div class="webcam-container">
+                            <video id="webcam-video-1" autoplay playsinline></video>
+                            <canvas id="webcam-canvas-1"></canvas>
+                        </div>
+                        <!-- Performance Stats Camera 1 -->
+                        <div id="perf-stats-1" class="perf-stats">
+                            <div class="perf-row">
+                                <span class="perf-label">FPS:</span>
+                                <span id="fps-1" class="perf-value">--</span>
+                            </div>
+                            <div class="perf-row">
+                                <span class="perf-label">Inference:</span>
+                                <span id="inference-1" class="perf-value">-- ms</span>
+                            </div>
+                            <div class="perf-row">
+                                <span class="perf-label">Detections:</span>
+                                <span id="detections-1" class="perf-value">0</span>
+                            </div>
+                            <div class="perf-row">
+                                <span class="perf-label">Resolution:</span>
+                                <span id="resolution-1" class="perf-value">--</span>
+                            </div>
+                        </div>
+                        <!-- Detection List Camera 1 -->
+                        <div id="detection-list-1" class="detection-list"></div>
+                        <div class="camera-controls">
+                            <select id="camera-select-1" class="camera-dropdown-small">
+                                <option value="">-- Chọn Camera 1 --</option>
+                            </select>
+                            <button id="start-webcam-btn-1" class="btn btn-small">▶ Start</button>
+                            <button id="stop-webcam-btn-1" class="btn btn-small btn-danger" style="display: none;">⏹ Stop</button>
+                        </div>
+                        <p id="webcam-status-1" class="camera-status">Chưa kết nối</p>
+                    </div>
+
+                    <!-- Camera 2 (OBS Virtual Camera) -->
+                    <div class="camera-panel">
+                        <div class="camera-header">
+                            <span class="camera-label">🎥 Camera 2 (OBS)</span>
+                            <span id="camera2-name" class="camera-name">Chưa chọn</span>
+                        </div>
+                        <div class="webcam-container">
+                            <video id="webcam-video-2" autoplay playsinline></video>
+                            <canvas id="webcam-canvas-2"></canvas>
+                        </div>
+                        <!-- Performance Stats Camera 2 -->
+                        <div id="perf-stats-2" class="perf-stats">
+                            <div class="perf-row">
+                                <span class="perf-label">FPS:</span>
+                                <span id="fps-2" class="perf-value">--</span>
+                            </div>
+                            <div class="perf-row">
+                                <span class="perf-label">Inference:</span>
+                                <span id="inference-2" class="perf-value">-- ms</span>
+                            </div>
+                            <div class="perf-row">
+                                <span class="perf-label">Detections:</span>
+                                <span id="detections-2" class="perf-value">0</span>
+                            </div>
+                            <div class="perf-row">
+                                <span class="perf-label">Resolution:</span>
+                                <span id="resolution-2" class="perf-value">--</span>
+                            </div>
+                        </div>
+                        <!-- Detection List Camera 2 -->
+                        <div id="detection-list-2" class="detection-list"></div>
+                        <div class="camera-controls">
+                            <select id="camera-select-2" class="camera-dropdown-small">
+                                <option value="">-- Chọn Camera 2 --</option>
+                            </select>
+                            <button id="start-webcam-btn-2" class="btn btn-small">▶ Start</button>
+                            <button id="stop-webcam-btn-2" class="btn btn-small btn-danger" style="display: none;">⏹ Stop</button>
+                        </div>
+                        <p id="webcam-status-2" class="camera-status">Chưa kết nối</p>
+                    </div>
+                </div>
+
+                <!-- Global Controls -->
+                <div class="global-controls" style="margin-top: 1.5rem; text-align: center;">
+                    <button id="start-all-btn" class="btn">▶ Start Tất Cả</button>
+                    <button id="stop-all-btn" class="btn btn-danger">⏹ Stop Tất Cả</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+    <script src="/static/script.js?v=6"></script>
+</body>
+
+</html>

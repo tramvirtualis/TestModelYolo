@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# Results directories
+results_test/
+results_video/
+
+# Temporary files
+temp_*
+*.tmp
+*.log
+
+# Model files (usually large)
+*.pt
+*.pth
+*.onnx
+*.weights
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# FastAPI
+.pytest_cache/
+.coverage
+htmlcov/
+
